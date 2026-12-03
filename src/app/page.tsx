@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, serverTimestamp, updateDoc, writeBatch } from "firebase/firestore";
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut, User } from "firebase/auth";
 import { ArrowDown, ArrowRight, CalendarDays, Check, Clock3, LogIn, LogOut, MapPin, Pencil, Plus, ShieldCheck, Sparkles, Trash2, Users, X } from "lucide-react";
 import { auth, db } from "@/lib/firebase";
@@ -53,8 +53,12 @@ export default function Home() {
     setDirectory(result.docs.map((item) => ({ id: item.id, ...item.data() }) as PublicGuest).sort((a, b) => a.name.localeCompare(b.name)));
   }
   useEffect(() => {
-    void loadPrograms().catch(() => setNotice("Programs are unavailable. Check Firebase configuration."));
-    void loadDirectory().catch(() => setNotice("Attendee list is unavailable. Check Firestore rules."));
+    const stopPrograms = onSnapshot(collection(db, "programs"), (result) => {
+      setPrograms(result.docs.map((item) => ({ id: item.id, ...item.data() }) as Program).sort((a, b) => a.dates.localeCompare(b.dates)));
+    }, () => setNotice("Programs are unavailable. Check Firebase configuration."));
+    const stopDirectory = onSnapshot(collection(db, "attendeeDirectory"), (result) => {
+      setDirectory(result.docs.map((item) => ({ id: item.id, ...item.data() }) as PublicGuest).sort((a, b) => a.name.localeCompare(b.name)));
+    }, () => setNotice("Attendee list is unavailable. Check Firestore rules."));
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) { setAdmin(null); setView("home"); return; }
       try {
@@ -62,7 +66,7 @@ export default function Home() {
         setAdmin(user); setView("programs"); await Promise.all([loadPrograms(), loadGuests()]);
       } catch { setNotice("Could not verify admin access. Check Firebase setup."); }
     });
-    return unsubscribe;
+    return () => { stopPrograms(); stopDirectory(); unsubscribe(); };
   }, []);
   const filteredGuests = useMemo(() => guests.filter((guest) => filterProgram === "all" || guest.programId === filterProgram).sort((a, b) => a.age - b.age || a.lastName.localeCompare(b.lastName)), [guests, filterProgram]);
   const publicDirectory = directory.filter((guest) => genderFilter === "all" || guest.gender === genderFilter);
@@ -82,7 +86,15 @@ export default function Home() {
   }
   async function submitLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); const form = new FormData(event.currentTarget);
-    try { await signInWithEmailAndPassword(auth, String(form.get("email")), String(form.get("password"))); setDialog(null); } catch (reason) { setError(errorText(reason)); } finally { setBusy(false); }
+    try {
+      const credential = await signInWithEmailAndPassword(auth, String(form.get("email")), String(form.get("password")));
+      if (!(await getDoc(doc(db, "admins", credential.user.uid))).exists()) {
+        await signOut(auth);
+        setError("This account has not been granted administrator access.");
+        return;
+      }
+      setDialog(null);
+    } catch (reason) { setError(errorText(reason)); } finally { setBusy(false); }
   }
   async function saveProgram(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); const form = new FormData(event.currentTarget);
@@ -117,7 +129,7 @@ export default function Home() {
   function closeDialog() { setDialog(null); setSubmitted(false); setError(""); setAllergy("No"); }
 
   return <main className="site-shell">
-    <header className="topbar"><button className="brand" onClick={() => { setView("home"); setAdmin(null); }}><span className="brand-mark"><Sparkles size={19}/></span><span>FOD <b>CHILDREN</b><small>PARTY DAY</small></span></button>
+    <header className="topbar"><button className="brand" onClick={() => setView(admin ? "programs" : "home")}><span className="brand-mark"><Sparkles size={19}/></span><span>FOD <b>CHILDREN</b><small>PARTY DAY</small></span></button>
       {admin ? <nav className="admin-nav"><button className={view === "programs" ? "active" : ""} onClick={() => setView("programs")}>Program</button><button className={view === "attendees" ? "active" : ""} onClick={() => setView("attendees")}>Attendees <span className="nav-count">{guests.length}</span></button><button onClick={() => void signOut(auth)}><LogOut size={15}/> Logout</button></nav> : <nav className="public-nav"><a href="#programs">Programs <ArrowDown size={14}/></a><button onClick={() => { setGenderFilter("all"); show("public-guests"); }}><Users size={15}/> Attendees</button><button onClick={() => show("login")}><LogIn size={15}/> Admin login</button></nav>}
     </header>
     {notice && <div className="notice" role="status">{notice}<button onClick={() => setNotice("")} aria-label="Dismiss"><X size={15}/></button></div>}
