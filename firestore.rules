@@ -9,11 +9,11 @@ service cloud.firestore {
     function validGuest(data) {
       return data.keys().hasAll([
           'programId', 'firstName', 'middleName', 'lastName', 'age',
-          'gender', 'foodAllergy', 'reservationId'
+          'gender', 'foodAllergy', 'reservationId', 'approved'
         ]) &&
         data.keys().hasOnly([
           'programId', 'firstName', 'middleName', 'lastName', 'age',
-          'gender', 'foodAllergy', 'reservationId', 'createdAt'
+          'gender', 'foodAllergy', 'reservationId', 'approved', 'createdAt'
         ]) &&
         data.programId is string && data.programId.size() > 0 &&
         data.firstName is string && data.firstName.size() > 0 && data.firstName.size() <= 70 &&
@@ -25,16 +25,9 @@ service cloud.firestore {
         data.age is int && data.age >= 1 && data.age <= 17 &&
         data.gender in ['Male', 'Female'] &&
         data.foodAllergy is string && data.foodAllergy.size() <= 250 &&
+        data.approved is bool && data.approved == false &&
         data.reservationId == data.firstName + '|' + data.middleName + '|' + data.lastName &&
         exists(/databases/$(database)/documents/programs/$(data.programId));
-    }
-
-    function guestMatchesDirectory(guestId, guest) {
-      let directory = getAfter(/databases/$(database)/documents/attendeeDirectory/$(guestId)).data;
-      let displayName = guest.firstName +
-        (guest.middleName == '' ? '' : ' ' + guest.middleName) +
-        ' ' + guest.lastName;
-      return directory.name == displayName && directory.gender == guest.gender;
     }
 
     function guestMatchesReservation(guestId, guest) {
@@ -52,29 +45,19 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow create: if isAdmin() || (
         request.auth == null && validGuest(request.resource.data) &&
-        guestMatchesDirectory(guestId, request.resource.data) &&
         guestMatchesReservation(guestId, request.resource.data)
       );
       allow update, delete: if isAdmin();
     }
 
     match /attendeeDirectory/{guestId} {
-      allow read: if true;
-      allow create: if isAdmin() || (
-        request.auth == null &&
-        existsAfter(/databases/$(database)/documents/attendees/$(guestId)) &&
-        request.resource.data.keys().hasOnly(['name', 'gender']) &&
+      allow get, list: if isAdmin() || resource.data.approved == true;
+      allow create, update: if isAdmin() &&
+        request.resource.data.keys().hasOnly(['name', 'gender', 'approved']) &&
         request.resource.data.name is string &&
         request.resource.data.gender in ['Male', 'Female'] &&
-        request.resource.data.name ==
-          getAfter(/databases/$(database)/documents/attendees/$(guestId)).data.firstName +
-          (getAfter(/databases/$(database)/documents/attendees/$(guestId)).data.middleName == '' ? '' :
-            ' ' + getAfter(/databases/$(database)/documents/attendees/$(guestId)).data.middleName) +
-          ' ' + getAfter(/databases/$(database)/documents/attendees/$(guestId)).data.lastName &&
-        request.resource.data.gender ==
-          getAfter(/databases/$(database)/documents/attendees/$(guestId)).data.gender
-      );
-      allow update, delete: if isAdmin();
+        request.resource.data.approved == true;
+      allow delete: if isAdmin();
     }
 
     match /nameReservations/{reservationId} {

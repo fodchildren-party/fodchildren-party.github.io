@@ -35,11 +35,11 @@ The login form suggests `admin@gmail.com`, but no password or privileged account
 
 - `programs`: public program details, writable by admins.
 - `attendees`: full registration details, readable and writable only by admins except for atomic public registration creates.
-- `attendeeDirectory`: public display name and gender only. The public Attendees modal intentionally exposes this information; obtain guardian consent before publishing children's names.
+- `attendeeDirectory`: approved attendees' public display name and gender only. The public Attendees modal intentionally exposes this information; obtain guardian consent before approving children's names.
 - `nameReservations`: deterministic reservation keys that prevent duplicate first, middle, and last name combinations from being created through Firestore.
 - `admins`: administrator UID documents, provisioned in the Firebase Console.
 
-Registration writes the attendee, public directory record, and name reservation in one Firestore batch. Firestore rules require those matching writes together.
+Registration creates a pending attendee and name reservation in one Firestore batch. Admins can add, edit, approve, disapprove, or remove attendees; approving creates the public directory record, while disapproving removes it. Only approved attendees count toward the dashboard's gender and age-group totals. Firestore rules prevent public registrations from setting approval or writing directory records. Existing directory records without an `approved: true` field are excluded from public reads.
 
 ## Deploy Firestore rules
 
