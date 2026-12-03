@@ -11,7 +11,9 @@ npm run dev
 
 Open `http://localhost:3000`. This workspace's npm policy blocks lifecycle scripts; install dependencies with `--ignore-scripts` when running locally.
 
-The Firebase web configuration is public client configuration, not an admin secret. It can be overridden with these `NEXT_PUBLIC_` variables:
+The Firebase web configuration is public client configuration, not an admin secret. It is injected from GitHub Actions repository variables during Pages builds and read from `.env.local` for local development. `NEXT_PUBLIC_` values are intentionally present in the published browser bundle; never place service-account keys, passwords, or other private credentials in these variables.
+
+Set these values in GitHub repository **Settings → Secrets and variables → Actions → Variables** and in an ignored local `.env.local`:
 
 - `NEXT_PUBLIC_FIREBASE_API_KEY`
 - `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`

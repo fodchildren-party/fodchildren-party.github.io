@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f8f6ee"/>
+  <path d="M0 0h1200v12H0zM0 618h1200v12H0z" fill="#191a18"/>
+  <circle cx="72" cy="76" r="10" fill="#f4775d" stroke="#191a18" stroke-width="3"/>
+  <text x="98" y="84" fill="#191a18" font-family="Arial,sans-serif" font-size="19" font-weight="800" letter-spacing="2">FOD CHILDREN PARTY</text>
+  <text x="70" y="190" fill="#191a18" font-family="Arial,sans-serif" font-size="88" font-weight="900">BIG JOY.</text>
+  <text x="72" y="267" fill="#191a18" font-family="Georgia,serif" font-size="66" font-style="italic">Little moments.</text>
+  <path d="M72 302h495" stroke="#191a18" stroke-width="2"/>
+  <text x="72" y="350" fill="#4e504b" font-family="Arial,sans-serif" font-size="23" font-weight="700" letter-spacing="1">A DAY MADE FOR EVERY KID</text>
+  <text x="72" y="393" fill="#4e504b" font-family="Arial,sans-serif" font-size="20">Games, good food, and new friends.</text>
+  <rect x="74" y="444" width="226" height="58" fill="#f4d84b" stroke="#191a18" stroke-width="3"/>
+  <rect x="68" y="438" width="226" height="58" fill="#191a18"/>
+  <text x="87" y="475" fill="#fffef9" font-family="Arial,sans-serif" font-size="17" font-weight="800" letter-spacing="1">COME CELEBRATE  ↗</text>
+  <rect x="632" y="36" width="520" height="558" fill="#f4d84b" stroke="#191a18" stroke-width="4"/>
+  <circle cx="893" cy="307" r="228" fill="#fceca0"/>
+  <path d="M893 76v93m0 276v93M662 307h93m276 0h93M730 144l66 66m194 194 66 66m0-326-66 66m-194 194-66 66" stroke="#f8f6ee" stroke-width="26"/>
+  <path d="M795 163h197v46H795z" fill="#f4775d" stroke="#191a18" stroke-width="4" transform="rotate(-5 893 186)"/>
+  <text x="816" y="195" fill="#191a18" font-family="Arial,sans-serif" font-size="23" font-weight="900" letter-spacing="2" transform="rotate(-5 893 186)">LET’S PLAY!</text>
+  <ellipse cx="895" cy="521" rx="164" ry="17" fill="#fffef9" stroke="#191a18" stroke-width="4"/>
+  <path d="M758 450q0-18 18-18h237q18 0 18 18v71H758z" fill="#f4775d" stroke="#191a18" stroke-width="4"/>
+  <path d="M784 385q0-16 17-16h188q17 0 17 16v68H784z" fill="#a9d8bd" stroke="#191a18" stroke-width="4"/>
+  <path d="M819 326q0-16 16-16h120q16 0 16 16v58H819z" fill="#fff2cb" stroke="#191a18" stroke-width="4"/>
+  <path d="M888 272h12v58h-12z" fill="#fffef9" stroke="#191a18" stroke-width="3"/>
+  <path d="M894 243q-18 17-2 29 17-9 2-29" fill="#f4775d" stroke="#191a18" stroke-width="3"/>
+  <path d="m739 256 8 18 19 8-19 7-8 19-7-19-19-7 19-8zm328-80 6 14 15 6-15 6-6 15-6-15-15-6 15-6z" fill="#f4775d" stroke="#191a18" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M1040 440q-36-62 6-86 45 33 0 88m17-74q34-50 67-22 0 43-65 52" fill="#a9d8bd" stroke="#191a18" stroke-width="4"/>
+</svg>
