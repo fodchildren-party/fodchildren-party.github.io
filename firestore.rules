@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function validGuest(data) {
+      return data.keys().hasAll([
+          'programId', 'firstName', 'middleName', 'lastName', 'age',
+          'gender', 'foodAllergy', 'reservationId'
+        ]) &&
+        data.keys().hasOnly([
+          'programId', 'firstName', 'middleName', 'lastName', 'age',
+          'gender', 'foodAllergy', 'reservationId', 'createdAt'
+        ]) &&
+        data.programId is string && data.programId.size() > 0 &&
+        data.firstName is string && data.firstName.size() > 0 && data.firstName.size() <= 70 &&
+        data.middleName is string && data.middleName.size() <= 70 &&
+        data.lastName is string && data.lastName.size() > 0 && data.lastName.size() <= 70 &&
+        !data.firstName.matches('.*[/|].*') &&
+        !data.middleName.matches('.*[/|].*') &&
+        !data.lastName.matches('.*[/|].*') &&
+        data.age is int && data.age >= 1 && data.age <= 17 &&
+        data.gender in ['Male', 'Female'] &&
+        data.foodAllergy is string && data.foodAllergy.size() <= 250 &&
+        data.reservationId == data.firstName + '|' + data.middleName + '|' + data.lastName &&
+        exists(/databases/$(database)/documents/programs/$(data.programId));
+    }
+
+    function guestMatchesDirectory(guestId, guest) {
+      let directory = getAfter(/databases/$(database)/documents/attendeeDirectory/$(guestId)).data;
+      let displayName = guest.firstName +
+        (guest.middleName == '' ? '' : ' ' + guest.middleName) +
+        ' ' + guest.lastName;
+      return directory.name == displayName && directory.gender == guest.gender;
+    }
+
+    function guestMatchesReservation(guestId, guest) {
+      let reservation = getAfter(/databases/$(database)/documents/nameReservations/$(guest.reservationId)).data;
+      return reservation.attendeeId == guestId &&
+        reservation.nameKey == guest.reservationId;
+    }
+
+    match /programs/{programId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /attendees/{guestId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() || (
+        request.auth == null && validGuest(request.resource.data) &&
+        guestMatchesDirectory(guestId, request.resource.data) &&
+        guestMatchesReservation(guestId, request.resource.data)
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    match /attendeeDirectory/{guestId} {
+      allow read: if true;
+      allow create: if isAdmin() || (
+        request.auth == null &&
+        existsAfter(/databases/$(database)/documents/attendees/$(guestId)) &&
+        request.resource.data.keys().hasOnly(['name', 'gender']) &&
+        request.resource.data.name is string &&
+        request.resource.data.gender in ['Male', 'Female'] &&
+        request.resource.data.name ==
+          getAfter(/databases/$(database)/documents/attendees/$(guestId)).data.firstName +
+          (getAfter(/databases/$(database)/documents/attendees/$(guestId)).data.middleName == '' ? '' :
+            ' ' + getAfter(/databases/$(database)/documents/attendees/$(guestId)).data.middleName) +
+          ' ' + getAfter(/databases/$(database)/documents/attendees/$(guestId)).data.lastName &&
+        request.resource.data.gender ==
+          getAfter(/databases/$(database)/documents/attendees/$(guestId)).data.gender
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    match /nameReservations/{reservationId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() || (
+        request.auth == null &&
+        reservationId.matches('^[^/]{1,250}$') &&
+        existsAfter(/databases/$(database)/documents/attendees/$(request.resource.data.attendeeId)) &&
+        getAfter(/databases/$(database)/documents/attendees/$(request.resource.data.attendeeId)).data.reservationId == reservationId &&
+        request.resource.data.nameKey == reservationId
+      );
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /admins/{userId} {
+      allow get: if request.auth != null && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}
