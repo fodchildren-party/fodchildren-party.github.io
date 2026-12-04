@@ -88,7 +88,7 @@ export default function Home() {
     });
     return () => { stopPrograms(); stopDirectory(); unsubscribe(); };
   }, []);
-  const filteredGuests = useMemo(() => guests.filter((guest) => filterProgram === "all" || guest.programId === filterProgram).sort((a, b) => a.age - b.age || a.lastName.localeCompare(b.lastName)), [guests, filterProgram]);
+  const filteredGuests = useMemo(() => guests.filter((guest) => filterProgram === "all" || guest.programId === filterProgram).sort((a, b) => Number(a.approved === true) - Number(b.approved === true) || fullName(a).localeCompare(fullName(b))), [guests, filterProgram]);
   const approvedGuests = guests.filter((guest) => guest.approved === true);
   const publicDirectory = directory.filter((guest) =>
     (directoryProgramFilter === "all" || guest.programId === directoryProgramFilter) &&
