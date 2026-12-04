@@ -53,9 +53,12 @@ service cloud.firestore {
     match /attendeeDirectory/{guestId} {
       allow get, list: if isAdmin() || resource.data.approved == true;
       allow create, update: if isAdmin() &&
-        request.resource.data.keys().hasOnly(['name', 'gender', 'approved']) &&
+        request.resource.data.keys().hasAll(['name', 'gender', 'programId', 'approved']) &&
+        request.resource.data.keys().hasOnly(['name', 'gender', 'programId', 'approved']) &&
         request.resource.data.name is string &&
         request.resource.data.gender in ['Male', 'Female'] &&
+        request.resource.data.programId is string &&
+        request.resource.data.programId.size() > 0 &&
         request.resource.data.approved == true;
       allow delete: if isAdmin();
     }

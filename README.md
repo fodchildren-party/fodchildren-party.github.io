@@ -35,7 +35,7 @@ The login form suggests `admin@gmail.com`, but no password or privileged account
 
 - `programs`: public program details, writable by admins.
 - `attendees`: full registration details, readable and writable only by admins except for atomic public registration creates.
-- `attendeeDirectory`: approved attendees' public display name and gender only. The public Attendees modal intentionally exposes this information; obtain guardian consent before approving children's names.
+- `attendeeDirectory`: approved attendees' public display name, gender, and program association. The public Attendees modal exposes this information; obtain guardian consent before adding attendees to the public directory.
 - `nameReservations`: deterministic reservation keys that prevent duplicate first, middle, and last name combinations from being created through Firestore.
 - `admins`: administrator UID documents, provisioned in the Firebase Console.
 
