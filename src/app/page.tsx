@@ -75,6 +75,7 @@ export default function Home() {
 
   async function submitRegistration(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!activeProgram) return;
+    if (!programs.some((program) => program.id === activeProgram.id)) { setError("This program is no longer available. Reload the page and choose an open program."); return; }
     setBusy(true); setError(""); const form = new FormData(event.currentTarget);
     const guest = { firstName: String(form.get("firstName")).trim(), middleName: String(form.get("middleName")).trim(), lastName: String(form.get("lastName")).trim(), age: Number(form.get("age")), gender: String(form.get("gender")) as "Male" | "Female", foodAllergy: allergy === "Yes" ? String(form.get("foodAllergy")).trim() : "No", programId: activeProgram.id };
     try {
