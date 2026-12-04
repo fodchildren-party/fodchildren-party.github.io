@@ -15,6 +15,11 @@ jobs:
         uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-      - run: npx --yes firebase-tools deploy --only firestore:rules --project fodchildren-party
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Deploy Firestore rules through Firebase Rules API
         env:
-          GOOGLE_APPLICATION_CREDENTIALS: ${{ steps.auth.outputs.credentials_file_path }}
+          FIREBASE_PROJECT_ID: fodchildren-party
+        run: |
+          access_token="$(gcloud auth print-access-token)"
+          echo "::add-mask::$access_token"
+          FIREBASE_ACCESS_TOKEN="$access_token" node .github/scripts/deploy-firestore-rules.mjs
