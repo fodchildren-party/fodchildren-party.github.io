@@ -81,7 +81,6 @@ export default function Home() {
       const key = await nameKey(guest); const attendee = doc(collection(db, "attendees")); const batch = writeBatch(db);
       batch.set(doc(db, "nameReservations", key), { attendeeId: attendee.id, nameKey: key, createdAt: serverTimestamp() });
       batch.set(attendee, { ...guest, reservationId: key, approved: false, createdAt: serverTimestamp() });
-      batch.set(doc(db, "attendeeDirectory", attendee.id), { name: fullName(guest), gender: guest.gender });
       await batch.commit(); await loadDirectory(); setSubmitted(true);
     } catch (reason) { setError(errorText(reason)); } finally { setBusy(false); }
   }
