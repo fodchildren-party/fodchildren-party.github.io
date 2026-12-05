@@ -94,7 +94,7 @@ export default function Home() {
     (directoryProgramFilter === "all" || guest.programId === directoryProgramFilter) &&
     (genderFilter === "all" || guest.gender === genderFilter)
   );
-  const ageBands = [["1–4", (age: number) => age >= 1 && age <= 4], ["5–8", (age: number) => age >= 5 && age <= 8], ["9–12", (age: number) => age >= 9 && age <= 12], ["12–14", (age: number) => age >= 12 && age <= 14], ["15–17", (age: number) => age >= 15 && age <= 17]] as const;
+  const ageBands = [["1–4", (age: number) => age >= 1 && age <= 4], ["5–8", (age: number) => age >= 5 && age <= 8], ["9–12", (age: number) => age >= 9 && age <= 12], ["13–17", (age: number) => age >= 13 && age <= 17]] as const;
 
   async function submitRegistration(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!activeProgram) return;
